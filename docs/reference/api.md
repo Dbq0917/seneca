@@ -73,6 +73,24 @@ const result = await seneca.post(msg, [moreProps])
 
 Promise form of `act`: resolves with the result, rejects with the error.
 
+### `saga`
+
+```js
+const report = await seneca.saga(steps, [options])
+```
+
+Run an ordered table of compensating steps. Each step's forward message is
+sent through the action registry with `post`, so actions registered with
+`add`, `message`, or plugins work unchanged. If a step fails, the
+successfully completed steps are compensated in reverse order; a failing
+compensation is recorded and the remaining compensations still run.
+Resolves with a `SagaReport` containing every step's status and result,
+the original error, and the rollback outcome (use `{ throw: true }` to
+reject with a report-bearing `saga_failed` / `saga_rollback_failed` error).
+The same engine is available as the `sys:seneca,cmd:saga` action.
+See [Saga: compensating step tables](saga.md) for the full step table and
+report reference.
+
 ### `direct`
 
 ```js

@@ -37,6 +37,12 @@ declare const messages: {
     plugin_gubu_shape: string;
     add_gubu_shape: string;
     no_prior_action: string;
+    saga_invalid_steps: string;
+    saga_step_invalid: string;
+    saga_duplicate_step: string;
+    saga_missing_action: string;
+    saga_failed: string;
+    saga_rollback_failed: string;
     missing_plugin_name: string;
     bad_plugin_name: string;
     bad_plugin_tag: string;
@@ -95,6 +101,12 @@ declare const _default: {
     plugin_gubu_shape: string;
     add_gubu_shape: string;
     no_prior_action: string;
+    saga_invalid_steps: string;
+    saga_step_invalid: string;
+    saga_duplicate_step: string;
+    saga_missing_action: string;
+    saga_failed: string;
+    saga_rollback_failed: string;
     missing_plugin_name: string;
     bad_plugin_name: string;
     bad_plugin_tag: string;

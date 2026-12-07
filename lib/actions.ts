@@ -3,6 +3,7 @@
 
 import { Legacy } from './legacy'
 import { Deprecate } from './deprecate'
+import { run_saga } from './saga'
 
 // Seneca 3.x pattern for close hooks (still used by plugins such as
 // seneca-transport to release listeners when the instance closes).
@@ -24,6 +25,11 @@ function addActions(instance: any) {
     .add('sys:seneca,cmd:close', action_seneca_close)
     .add('sys:seneca,info:fatal', action_seneca_fatal)
     .add('sys:seneca,get:options', action_options_get)
+
+  // The saga orchestrator as a registered action: `seneca.post('sys:seneca,cmd:saga',
+  // { steps, options })` runs the same engine as `seneca.saga`, so step tables
+  // can also be submitted through plugins and transports.
+  instance.add('sys:seneca,cmd:saga', action_seneca_saga)
 
 
   // Deprecated (remove in Seneca 5): each role:seneca action reports a
@@ -162,6 +168,13 @@ function action_options_get(this: any, msg: any, reply: any) {
   var val = msg.key ? top[msg.key] : top
 
   reply(Legacy.copydata(val))
+}
+
+
+function action_seneca_saga(this: any, msg: any, reply: any) {
+  run_saga(this, msg.steps, msg.options || {})
+    .then((report) => reply(null, report))
+    .catch((err) => reply(err))
 }
 
 

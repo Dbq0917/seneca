@@ -141,6 +141,24 @@ const messages = {
   no_prior_action:
     'The `prior` method must be called inside an action function. Arguments were: <%=args%>',
 
+  saga_invalid_steps:
+    'A saga step table must be a non-empty array of step objects; got: <%=steps%>.',
+
+  saga_step_invalid:
+    'Saga step at index <%=index%> is invalid: <%=message%>.',
+
+  saga_duplicate_step:
+    'Saga step names must be unique; duplicate name "<%=name%>" at index <%=index%>.',
+
+  saga_missing_action:
+    'Saga step "<%=name%>" (index <%=index%>) has no forward action; set `act`, `pattern`, or `run`.',
+
+  saga_failed:
+    'Saga "<%=sagaId%>" failed at step "<%=name%>" (index <%=index%>): <%=message%>. The steps that had succeeded were compensated in reverse order.',
+
+  saga_rollback_failed:
+    'Saga "<%=sagaId%>" failed at step "<%=name%>" (index <%=index%>) and <%=rollback_failed_count%> compensation step(s) failed; the remaining compensations were still attempted in reverse order. The full step report is on `err.report`.',
+
   missing_plugin_name: 'The plugin name string was missing or empty.',
 
   bad_plugin_name:

@@ -150,17 +150,17 @@ describe('add', function () {
     // console.log(si.list().map(x=>si.find(x).id))
 
     assert.partialDeepStrictEqual(si.find('n:0'), {
-      id: 'root$/default_action/8',
+      id: 'root$/default_action/9',
       name: 'default_action',
     })
 
     assert.partialDeepStrictEqual(si.find('n:1'), {
-      id: 'root$/action/9',
+      id: 'root$/action/10',
       name: 'action',
     })
 
     assert.partialDeepStrictEqual(si.find('n:2'), {
-      id: 'root$/n2/10',
+      id: 'root$/n2/11',
       name: 'n2',
     })
 
@@ -170,7 +170,7 @@ describe('add', function () {
       })
     }).ready(function () {
       assert.partialDeepStrictEqual(si.find('p:0'), {
-        id: 'p0/f0/12',
+        id: 'p0/f0/13',
         name: 'f0',
       })
 

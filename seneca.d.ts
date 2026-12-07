@@ -1,5 +1,6 @@
 import type { EventEmitter } from 'events';
 import { Shape } from 'shape';
+import type * as SagaTypes from './lib/saga';
 declare function SenecaInstance(this: any): void;
 declare function Seneca(seneca_options?: Seneca.Options | string, more_options?: Seneca.Options): Seneca.Instance;
 declare namespace Seneca {
@@ -71,6 +72,15 @@ declare namespace Seneca {
     type Pattern = string | Msg;
     /** A message result: an object or an array, or null. */
     type Result = Record<string, any> | any[] | null;
+    type SagaMessage = SagaTypes.SagaMessage;
+    type SagaContext<TData = any> = SagaTypes.SagaContext<TData>;
+    type SagaStepSpec<TData = any> = SagaTypes.SagaStepSpec<TData>;
+    type SagaOptions<TData = any> = SagaTypes.SagaOptions<TData>;
+    type SagaReport<TData = any> = SagaTypes.SagaReport<TData>;
+    type SagaStepReport = SagaTypes.SagaStepReport;
+    type SagaCompensationReport = SagaTypes.SagaCompensationReport;
+    type SagaRollbackReport = SagaTypes.SagaRollbackReport;
+    type SagaErrorInfo = SagaTypes.SagaErrorInfo;
     /** The reply function passed to an action. Call it exactly once. */
     interface Reply {
         (err: Error | null | undefined, result?: Result): void;
@@ -339,6 +349,13 @@ declare namespace Seneca {
         act(msg: Pattern, callback?: ActCallback): this;
         act(msg: Pattern, moreProps: Msg, callback?: ActCallback): this;
         post<T = any>(msg: Pattern, moreProps?: Msg): Promise<T>;
+        /**
+         * Run an ordered step table through the action registry. On a step
+         * failure, succeeded steps are compensated in reverse order; a failing
+         * compensation is recorded and the remaining compensations still run.
+         * Resolves with the full step-by-step report (never a bare failure).
+         */
+        saga<TData = any>(steps: SagaStepSpec<TData>[], options?: SagaOptions<TData>): Promise<SagaReport<TData>>;
         direct<T = any>(msg: Pattern, moreProps?: Msg): T;
         prior(msg: Msg, reply: Reply | ActCallback): void;
         prior<T = any>(msg: Msg): Promise<T>;

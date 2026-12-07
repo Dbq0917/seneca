@@ -34,6 +34,7 @@ const plugin_1 = require("./lib/plugin");
 const print_1 = require("./lib/print");
 const prior_1 = require("./lib/prior");
 const ready_1 = require("./lib/ready");
+const saga_1 = require("./lib/saga");
 const Sub = require("./lib/sub");
 const transport_1 = require("./lib/transport");
 const package_json_1 = __importDefault(require("./package.json"));
@@ -665,6 +666,7 @@ function make_seneca(initial_opts) {
     root$.message = Add.api_message; // Add a pattern and associated action async function.
     root$.act = Act.api_act; // Submit a message and trigger the associated action.
     root$.post = util_1.default.promisify(root$.act); // Async version of act.
+    root$.saga = saga_1.saga_api; // Compensating step table (saga) orchestration.
     root$.direct = Act.api_direct; // Run message action synchronously.
     root$.ready = ready.api_ready; // Callback when plugins initialized.
     root$.valid = shape_1.Shape; // Expose the Shape builders

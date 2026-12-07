@@ -40,6 +40,8 @@ import { Plugin } from './lib/plugin'
 import { Print } from './lib/print'
 import { Prior } from './lib/prior'
 import { make_ready } from './lib/ready'
+import { saga_api } from './lib/saga'
+import type * as SagaTypes from './lib/saga'
 import Sub = require('./lib/sub')
 import { transport } from './lib/transport'
 import Pkg from './package.json'
@@ -713,6 +715,17 @@ namespace Seneca {
   /** A message result: an object or an array, or null. */
   export type Result = Record<string, any> | any[] | null
 
+  // Compensating step tables (sagas), see docs/reference/saga.md.
+  export type SagaMessage = SagaTypes.SagaMessage
+  export type SagaContext<TData = any> = SagaTypes.SagaContext<TData>
+  export type SagaStepSpec<TData = any> = SagaTypes.SagaStepSpec<TData>
+  export type SagaOptions<TData = any> = SagaTypes.SagaOptions<TData>
+  export type SagaReport<TData = any> = SagaTypes.SagaReport<TData>
+  export type SagaStepReport = SagaTypes.SagaStepReport
+  export type SagaCompensationReport = SagaTypes.SagaCompensationReport
+  export type SagaRollbackReport = SagaTypes.SagaRollbackReport
+  export type SagaErrorInfo = SagaTypes.SagaErrorInfo
+
   /** The reply function passed to an action. Call it exactly once. */
   export interface Reply {
     (err: Error | null | undefined, result?: Result): void
@@ -991,6 +1004,16 @@ namespace Seneca {
     act(msg: Pattern, callback?: ActCallback): this
     act(msg: Pattern, moreProps: Msg, callback?: ActCallback): this
     post<T = any>(msg: Pattern, moreProps?: Msg): Promise<T>
+    /**
+     * Run an ordered step table through the action registry. On a step
+     * failure, succeeded steps are compensated in reverse order; a failing
+     * compensation is recorded and the remaining compensations still run.
+     * Resolves with the full step-by-step report (never a bare failure).
+     */
+    saga<TData = any>(
+      steps: SagaStepSpec<TData>[],
+      options?: SagaOptions<TData>,
+    ): Promise<SagaReport<TData>>
     direct<T = any>(msg: Pattern, moreProps?: Msg): T
     prior(msg: Msg, reply: Reply | ActCallback): void
     prior<T = any>(msg: Msg): Promise<T>
@@ -1298,6 +1321,7 @@ function make_seneca(initial_opts?: any) {
   root$.message = Add.api_message // Add a pattern and associated action async function.
   root$.act = Act.api_act // Submit a message and trigger the associated action.
   root$.post = Util.promisify(root$.act) // Async version of act.
+  root$.saga = saga_api // Compensating step table (saga) orchestration.
   root$.direct = Act.api_direct // Run message action synchronously.
   root$.ready = ready.api_ready // Callback when plugins initialized.
   root$.valid = Shape // Expose the Shape builders

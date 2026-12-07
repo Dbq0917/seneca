@@ -84,6 +84,7 @@ Options are listed under their top level key in the
 | Redaction of secrets (`redact` option) | [Options: redact](options.md#redact), [Logging: redaction](logging.md#redaction) | [Run in production](../how-to/run-in-production.md#security-notes) |
 | `reply` (deliver a reply by message id) | [API: reply](api.md#reply) | |
 | Result rules (`strict.result`, `force$`) | [Options: strict](options.md#strict), [Message directives](message-directives.md#markers-on-results) | |
+| `saga` compensating step tables (`seneca.saga`, `sys:seneca,cmd:saga`, `saga_*` errors) | [Saga: compensating step tables](saga.md), [API: saga](api.md#saga), [Error codes](error-codes.md) | |
 | `seneca()` (self), `isSeneca`, `toJSON`, `toString` | [API: other](api.md#other), [Instance properties](static-api-and-utilities.md#instance-properties) | |
 | `Seneca()` factory, `Seneca.use/test/quiet` | [Module exports](static-api-and-utilities.md#the-module) | |
 | `seneca.util` / `Seneca.util` | [Utilities](static-api-and-utilities.md#senecautil) | |

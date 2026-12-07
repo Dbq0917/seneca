@@ -12,6 +12,7 @@ patterns; the `role:seneca` variants are added when
 | `sys:seneca,cmd:close` | `role:seneca,cmd:close` | `closing$: true` | Emits the `close` event, then calls the legacy close pattern if any plugin registered one (as a `local$` message, so that a catch-all transport client does not send it on), then replies. Plugins extend it with priors (`seneca.destroy` does this). Called by `seneca.close()`. |
 | `sys:seneca,info:fatal` | `role:seneca,info:fatal` | `err` | Notification sent by `seneca.die` before closing; replies with nothing. Subscribe with `seneca.sub('sys:seneca,info:fatal', fn)` to observe fatal errors. |
 | `sys:seneca,get:options` | `role:seneca,get:options` | `base`, `key` | A copy of the options: all of them, the section named by `base`, or the value `key` within that section. Scalar values fail with `result_not_objarr` under `strict.result`; ask for the containing section instead. |
+| `sys:seneca,cmd:saga` | none | `steps`, `options` | Runs a compensating step table with the same engine as `seneca.saga(steps, options)` and replies with the `SagaReport`. See [Saga: compensating step tables](saga.md). |
 | `sys:seneca,on:point,point:start` | none | none | Marker message submitted at startup so that the first `ready` fires. |
 
 ## Transport actions

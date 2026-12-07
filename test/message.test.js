@@ -165,10 +165,10 @@ describe('message', function () {
         assert.equal(err.code, 'maxparents')
         // console.log(err.details.parents)
         assert.deepEqual(err.details.parents, [
-          'a:1 root$/a1/8',
-          'a:1 root$/a1/8',
-          'a:1 root$/a1/8',
-          'a:1 root$/a1/8',
+          'a:1 root$/a1/9',
+          'a:1 root$/a1/9',
+          'a:1 root$/a1/9',
+          'a:1 root$/a1/9',
         ])
 
         fin()

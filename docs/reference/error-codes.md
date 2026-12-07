@@ -75,6 +75,12 @@ original message. A rejected `post` promise carries only the error.
 | `require_default_options` | `seneca.options.js` exists but could not be loaded. |
 | `require_options` | The `.js` options file given with `from` exists but failed to load (for example a syntax error). A missing `.js` file is ignored silently and the defaults are used; a missing `.json` file throws the file system `ENOENT` error. |
 | `result_not_objarr` | An action replied with a value that is not an object or array and `strict.result` is true. The text and `details.result` give the type of the result, not its value. |
+| `saga_invalid_steps` | `seneca.saga` was called with a step table that is not a non-empty array; `details.steps` gives the received type. |
+| `saga_step_invalid` | A saga step is malformed (not an object, a bad `name`/`run`/`msg`/`compensate`, or a `run` builder that returned no message); `details.index` and `details.message` identify the step. |
+| `saga_duplicate_step` | Two saga steps use the same `name`; `details.index` and `details.name` identify the duplicate. |
+| `saga_missing_action` | A saga step has no forward action (`act`, `pattern`, or `run`); `details.index` and `details.name` identify it. |
+| `saga_failed` | A saga with `{ throw: true }` failed at a forward step with no compensation failure (status `failed` or `rolled_back`). The full report is on `err.report`; `details` has `sagaId`, `status`, `name`, `index`. |
+| `saga_rollback_failed` | A saga with `{ throw: true }` failed forward and at least one compensation also failed; the remaining compensations were still attempted. The full report is on `err.report`; `details.rollback_failed_count` counts the broken compensations. |
 | `store_cmd_missing` | Reserved for entity stores. |
 | `sub_inward_action_failed` | A subscription function for inbound messages threw. |
 | `sub_outward_action_failed` | A subscription function for outbound results threw. |
