@@ -78,6 +78,7 @@ declare const intern: {
         calls: number;
         done: number;
         fails: number;
+        duplicates: number;
         time: {};
     };
     deferred_modify_action: (seneca: any, actdef: any) => void;

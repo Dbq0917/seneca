@@ -871,6 +871,7 @@ function make_private() {
                 done: 0,
                 fails: 0,
                 cache: 0,
+                duplicates: 0,
             },
             actmap: {},
         },
@@ -892,6 +893,8 @@ function make_private() {
         cleared: 0,
         // Keys used in action patterns (see lib/redact describe_msg).
         pattern_keys: new Set(),
+        // Patterns whose ignored replies were already reported.
+        dup_reported: new Set(),
     };
 }
 module.exports = Seneca;

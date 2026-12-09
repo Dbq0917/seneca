@@ -318,3 +318,151 @@ describe('act', function () {
     ])
   })
 })
+
+describe('act reply is single shot', function () {
+  const make = (opts) =>
+    Seneca(Object.assign({ legacy: false, log: 'silent' }, opts || {}))
+
+  const ready = (s) =>
+    new Promise((res, rej) => s.ready((e) => (e ? rej(e) : res())))
+  const close = (s) => new Promise((res) => s.close(() => res()))
+  const wait = (ms) => new Promise((res) => setTimeout(res, ms))
+
+  const action_stats = (s, pattern) => {
+    const stats = s.stats({ summary: false })
+    const one = stats.actmap[pattern]
+    return {
+      duplicates: stats.act.duplicates,
+      one: one && {
+        calls: one.calls,
+        done: one.done,
+        fails: one.fails,
+        duplicates: one.duplicates,
+      },
+    }
+  }
+
+  it('answers a synchronous second reply once', async function () {
+    const s = make()
+    s.add({ a: 1 }, function (msg, reply) {
+      reply(null, { n: 1 })
+      reply(null, { n: 2 })
+    })
+    await ready(s)
+
+    const seen = []
+    await new Promise((res) =>
+      s.act({ a: 1 }, (err, out) => {
+        seen.push(out)
+        res()
+      }),
+    )
+    await wait(30)
+
+    assert.equal(seen.length, 1)
+    assert.deepEqual(seen[0], { n: 1 })
+
+    const { duplicates, one } = action_stats(s, 'a:1')
+    assert.equal(duplicates, 1)
+    assert.deepEqual(one, { calls: 1, done: 1, fails: 0, duplicates: 1 })
+
+    await close(s)
+  })
+
+  it('answers a second reply that comes from a timer once', async function () {
+    const s = make()
+    s.add({ a: 1 }, function (msg, reply) {
+      setTimeout(() => reply(null, { n: 1 }), 5)
+      setTimeout(() => reply(null, { n: 2 }), 10)
+    })
+    await ready(s)
+
+    const seen = []
+    await new Promise((res) =>
+      s.act({ a: 1 }, (err, out) => {
+        seen.push(out)
+        setTimeout(res, 40)
+      }),
+    )
+
+    assert.equal(seen.length, 1)
+    assert.deepEqual(seen[0], { n: 1 })
+
+    const { one } = action_stats(s, 'a:1')
+    assert.equal(one.done, 1)
+    assert.equal(one.duplicates, 1)
+
+    await close(s)
+  })
+
+  it('drops a throw that comes after the handler already replied', async function () {
+    const s = make()
+    s.add({ a: 1 }, function (msg, reply) {
+      reply(null, { n: 1 })
+      throw new Error('late')
+    })
+    await ready(s)
+
+    const seen = []
+    await new Promise((res) =>
+      s.act({ a: 1 }, (err, out) => {
+        seen.push({ code: err && err.message, out })
+        setTimeout(res, 40)
+      }),
+    )
+
+    assert.equal(seen.length, 1)
+    assert.equal(seen[0].code, null)
+    assert.deepEqual(seen[0].out, { n: 1 })
+
+    const { one } = action_stats(s, 'a:1')
+    assert.equal(one.done, 1)
+    assert.equal(one.duplicates, 1)
+
+    await close(s)
+  })
+
+  it('still delivers a throw that is the only answer', async function () {
+    const s = make()
+    s.add({ a: 1 }, function () {
+      throw new Error('only')
+    })
+    await ready(s)
+
+    const seen = []
+    await new Promise((res) =>
+      s.act({ a: 1 }, (err, out) => {
+        seen.push({ code: err && err.message, out })
+        setTimeout(res, 40)
+      }),
+    )
+
+    assert.equal(seen.length, 1)
+    assert.equal(seen[0].code, 'only')
+
+    const { duplicates, one } = action_stats(s, 'a:1')
+    assert.equal(duplicates, 0)
+    assert.deepEqual(one, { calls: 1, done: 0, fails: 1, duplicates: 0 })
+
+    await close(s)
+  })
+
+  it('leaves a single reply untouched', async function () {
+    const s = make()
+    s.add({ a: 1 }, function (msg, reply) {
+      reply(null, { n: 1 })
+    })
+    await ready(s)
+
+    const out = await new Promise((res) =>
+      s.act({ a: 1 }, (e, o) => res(o)),
+    )
+    assert.deepEqual(out, { n: 1 })
+
+    const { duplicates, one } = action_stats(s, 'a:1')
+    assert.equal(duplicates, 0)
+    assert.deepEqual(one, { calls: 1, done: 1, fails: 0, duplicates: 0 })
+
+    await close(s)
+  })
+})

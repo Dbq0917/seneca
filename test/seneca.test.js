@@ -884,7 +884,7 @@ describe('seneca', function () {
             // ... | grep act | grep IN | wc -l
             // sensitive to changes in plugin init and internal action calls
             assert.equal(
-              '{ calls: 8, done: 8, fails: 0, cache: 1 }',
+              '{ calls: 8, done: 8, fails: 0, cache: 1, duplicates: 0 }',
               Util.inspect(stats.act),
             )
             fin()

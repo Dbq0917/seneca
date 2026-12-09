@@ -82,6 +82,15 @@ seneca.act('role:payment,cmd:charge', { id$: paymentId, amount: 10 }, cb)
 
 `tx$` sets only the transaction part of the id, for correlation.
 
+An action should deliver one terminal reply. A later reply from the same
+handler, or an error thrown after that reply, is not sent to the caller
+or processed as another completion. The ignored terminal attempt is
+counted separately in `stats.act.duplicates` and
+`stats.actmap[pattern].duplicates`. Seneca logs the first ignored reply
+for each pattern at debug level and keeps the report set bounded to 64
+patterns; every duplicate attempt still increments the counters. A
+repeated `id$` is a cache hit and remains counted by `stats.act.cache`.
+
 ## Observe messages without handling them
 
 ```js

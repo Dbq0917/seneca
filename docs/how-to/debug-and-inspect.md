@@ -79,7 +79,7 @@ were added and called. Both are on in test mode.
 ## Statistics and status
 
 ```js
-seneca.stats()                      // counts of calls, done, fails, cache hits
+seneca.stats()                      // calls, completed replies, fails, cache hits, duplicate replies
 seneca.stats({ pattern: 'role:shop,cmd:price' })  // one pattern, with timing
 seneca.status()                     // stats, in-flight message history, transport registrations
 seneca.ping()                       // uptime, cpu, memory, counts

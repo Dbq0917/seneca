@@ -475,6 +475,7 @@ const intern = {
       calls: 0,
       done: 0,
       fails: 0,
+      duplicates: 0,
       time: {},
     }
   },

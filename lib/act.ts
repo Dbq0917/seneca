@@ -111,6 +111,17 @@ const intern = {
 
     execspec.fn = function act_fn(complete: any) {
       const action_reply = (err: any, out: any, reply_meta: any) => {
+        if (null != meta.end) {
+          intern.ignored_reply(
+            instance,
+            meta,
+            execspec,
+            err || out,
+            timedout
+          )
+          return
+        }
+
         if (!timedout) {
           intern.handle_reply(
             opts,
@@ -138,7 +149,12 @@ const intern = {
       }
       catch (e: any) {
         const ex = opts.error.identify(e) ? e : new Error(inspect(e))
-        intern.handle_reply(opts, meta, actctxt, actmsg, ex)
+        if (null != meta.end) {
+          intern.ignored_reply(instance, meta, execspec, ex, false)
+        }
+        else {
+          intern.handle_reply(opts, meta, actctxt, actmsg, ex)
+        }
         complete()
       }
     }
@@ -184,6 +200,43 @@ const intern = {
     }
     else {
       instance.private$.ge.add(execspec)
+    }
+  },
+
+  ignored_reply: function(
+    instance: any,
+    meta: any,
+    execspec: any,
+    result: any,
+    timedout: boolean
+  ) {
+    const private$ = instance.private$
+    const pattern = execspec.ctxt && execspec.ctxt.pattern
+
+    if (null != private$ && null != private$.stats) {
+      const stats = private$.stats
+      ++stats.act.duplicates
+
+      if (null != pattern && null != stats.actmap[pattern]) {
+        ++stats.actmap[pattern].duplicates
+      }
+    }
+
+    if (null != private$) {
+      const reported =
+        private$.dup_reported || (private$.dup_reported = new Set())
+
+      if (null != pattern && !reported.has(pattern) && reported.size < 64) {
+        reported.add(pattern)
+        instance.log.debug({
+          kind: 'act',
+          case: timedout ? 'late_reply' : 'duplicate_reply',
+          action: meta.id,
+          pattern: pattern,
+          duration: Date.now() - meta.start,
+          result: redact_with(instance, result, 2),
+        })
+      }
     }
   },
 

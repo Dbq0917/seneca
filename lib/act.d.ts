@@ -4,6 +4,7 @@ declare function api_direct(this: any): any;
 declare const intern: {
     prep_act: (instance: any, args: any) => any;
     do_act: (instance: any, opts: any, origmsg: any, origreply: any) => any;
+    ignored_reply: (instance: any, meta: any, execspec: any, result: any, timedout: boolean) => void;
     make_actmsg: (origmsg: any) => any;
     handle_reply: (opts: any, meta: any, actctxt: any, actmsg: any, err: any, out?: any, reply_meta?: any) => void;
     remote_error: (instance: any, meta: any, msg: any, err: any) => any;
